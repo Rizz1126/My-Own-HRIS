@@ -14,7 +14,8 @@ if (typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
 }
 
 // Use POSTGRES_URL (Supabase) or DATABASE_URL as fallback
-const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+const rawConnectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+const connectionString = rawConnectionString?.trim().replace(/^['"]|['"]$/g, '');
 if (!connectionString) {
   throw new Error('Database connection string not found. Set POSTGRES_URL or DATABASE_URL.');
 }

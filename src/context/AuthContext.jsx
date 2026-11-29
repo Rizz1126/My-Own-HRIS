@@ -83,7 +83,7 @@ export function AuthProvider({ children }) {
       }
       return { success: false, error: res.error || 'Login failed' };
     } catch (err) {
-      return { success: false, error: err.response?.data?.error || 'Server error' };
+      return { success: false, error: err.response?.data?.error || err.message || 'Server error' };
     }
   };
 
