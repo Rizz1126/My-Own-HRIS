@@ -56,11 +56,23 @@ try {
   initError = e;
 }
 
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
   if (initError) {
     res.status(500).json({ status: 'error', error: String(initError), stack: initError.stack });
-  } else {
-    res.json({ status: 'ok', message: 'HRIS API is running' });
+    return;
+  }
+  try {
+    const { db } = await import('../backend/src/config/db.js');
+    const { sql } = await import('drizzle-orm');
+    await db.execute(sql`SELECT 1`);
+    res.json({ status: 'ok', message: 'HRIS API is running', db: 'connected' });
+  } catch (dbErr: any) {
+    res.status(500).json({
+      status: 'error',
+      error: dbErr?.message || String(dbErr),
+      code: dbErr?.code,
+      cause: dbErr?.cause?.message || dbErr?.cause?.code,
+    });
   }
 });
 

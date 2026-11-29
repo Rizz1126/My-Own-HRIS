@@ -20,5 +20,9 @@ if (!connectionString) {
   throw new Error('Database connection string not found. Set POSTGRES_URL or DATABASE_URL.');
 }
 
-const queryClient = postgres(connectionString);
+const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+const queryClient = postgres(connectionString, {
+  prepare: false,
+  ssl: isLocal ? false : 'require',
+});
 export const db = drizzle(queryClient, { schema });
